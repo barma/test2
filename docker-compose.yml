@@ -15,7 +15,7 @@ services:
       - .docker/php/supervisord.conf:/etc/supervisord.conf
       - .docker/php/supervisor.conf:/etc/supervisor/conf.d/supervisor.conf
     depends_on:
-      - postgres
+      - mariadb
       - redis
     networks:
       - yii2-docker-network
@@ -34,16 +34,19 @@ services:
     networks:
       - yii2-docker-network
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: y2-postgres
+  mariadb:
+    image: mariadb:10.11
+    container_name: y2-mariadb
     restart: always
     environment:
-      POSTGRES_DB: ${DB_DATABASE}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
     networks:
       - yii2-docker-network
 
@@ -57,7 +60,7 @@ services:
       - yii2-docker-network
 
 volumes:
-  pg_data:
+  mariadb_data:
   redis_data:
 
 networks:

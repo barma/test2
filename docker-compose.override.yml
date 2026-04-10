@@ -11,10 +11,10 @@ services:
     nginx:
         restart: unless-stopped
 
-    postgres:
+    mariadb:
         restart: unless-stopped
         ports:
-          - "5432:5432"
+          - "3306:3306"
 
     redis:
         restart: unless-stopped

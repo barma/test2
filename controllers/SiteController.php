@@ -2,11 +2,10 @@
 
 namespace app\controllers;
 
-use Psr\Log\LoggerInterface;
+use app\models\Shortener;
+use app\models\ShortenerForm;
 use Yii;
 use yii\filters\AccessControl;
-use yii\log\Logger;
-use yii\redis\Cache;
 use yii\web\Controller;
 use yii\web\Response;
 use yii\filters\VerbFilter;
@@ -59,13 +58,23 @@ class SiteController extends Controller
     }
 
     /**
-     * Displays homepage.
-     *
-     * @return string
+     * @return string|Response
+     * @throws \yii\db\Exception
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $model = new ShortenerForm();
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $code = Shortener::createShortUrl($model->url);
+            $shortUrl = Yii::$app->request->hostInfo . '/' . $code;
+        }
+
+        return $this->render('index', [
+            'model' => $model,
+            'code' => $code ?? null,
+            'shortUrl' => $shortUrl ?? null,
+        ]);
     }
 
     /**
@@ -128,5 +137,23 @@ class SiteController extends Controller
     public function actionAbout()
     {
         return $this->render('about');
+    }
+
+    /**
+     * @param $code
+     * @return Response
+     * @throws \yii\web\NotFoundHttpException
+     */
+    public function actionRedirect($code) {
+        $url = Shortener::getUrlByCode($code);
+
+        if ($url) {
+            $model = Shortener::findOne(['code' => $code]);
+            $model->incrementClicks();
+
+            return $this->redirect($url);
+        } else {
+            throw new \yii\web\NotFoundHttpException('Ссылка не найдена');
+        }
     }
 }

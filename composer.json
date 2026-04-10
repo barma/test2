@@ -22,7 +22,8 @@
         "yiisoft/yii2-redis": "~2.0.0",
         "yiisoft/yii2-httpclient": "^2.0",
         "yiisoft/di": "^1.4",
-        "yiisoft/injector": "^1.2"
+        "yiisoft/injector": "^1.2",
+        "endroid/qr-code": "^6.1"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

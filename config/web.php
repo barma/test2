@@ -41,14 +41,19 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
+
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
+            'enableStrictParsing' => false,
             'rules' => [
+//                '' => 'shortener/index',
+//                'short' => 'site/send',
+                'qr/<code:\w+>' => 'qr/index',
+                '<code:\w+>' => 'site/redirect',
             ],
         ],
-        */
+
     ],
     'params' => $params,
 ];
